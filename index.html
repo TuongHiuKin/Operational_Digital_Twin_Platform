@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tổng quan · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html" class="active" aria-current="page">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <p class="eyebrow">Đề bài 2</p>
+    <h1>Nền tảng bản sao số vận hành cho mạng lưới đường bộ và xe buýt TP.HCM</h1>
+    <p class="lead">Hiện nay dữ liệu về mạng đường, tuyến buýt, điểm dừng và phương tiện của TP.HCM còn nằm rải rác ở nhiều nơi và chưa được đồng bộ. Đề bài yêu cầu xây một <strong>mô hình số</strong> của toàn bộ hệ thống, được dữ liệu thực cập nhật liên tục. Mô hình này phục vụ ba việc: <strong>giám sát</strong>, <strong>dự báo</strong> và <strong>mô phỏng phương án điều hành</strong>.</p>
+
+    <div class="callout warn">
+      <p class="callout-title">Trạng thái hiện tại</p>
+      <ul>
+        <li>Thầy <strong>chưa chốt</strong> việc nhóm có nhận đề này hay không.</li>
+        <li>Dữ liệu sẽ do thành phố cung cấp nhưng <strong>chưa rõ quy mô</strong>, nguồn và cách truy cập. Các câu hỏi cần làm rõ nằm ở trang <a href="du-lieu.html">Câu hỏi về dữ liệu</a>.</li>
+        <li>Trang này mới chỉ có <strong>phần phân tích đề bài</strong>. Phần thiết kế chi tiết và kết quả sẽ được thêm sau.</li>
+      </ul>
+    </div>
+
+    <h2>Phạm vi đề bài</h2>
+    <div class="cards two">
+      <div class="card">
+        <p class="card-num">1</p>
+        <h3>Mô hình số</h3>
+        <p>Số hoá mạng đường, các tuyến buýt, điểm dừng và đoàn xe thành một mô hình thống nhất. Mô hình phải truy vấn được và dùng được làm nền cho mô phỏng.</p>
+      </div>
+      <div class="card">
+        <p class="card-num">2</p>
+        <h3>Đồng bộ thời gian thực</h3>
+        <p>Tích hợp dữ liệu vận hành thực, chủ yếu là vị trí xe. Mỗi sự kiện ngoài đời phải được phản ánh lên mô hình với <strong>độ trễ ≤ 15 giây</strong>.</p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-val">≤ 15 s</span><span class="stat-label">độ trễ đầu cuối mục tiêu</span></div>
+      <div class="stat"><span class="stat-val">3</span><span class="stat-label">chức năng: giám sát · dự báo · mô phỏng</span></div>
+      <div class="stat"><span class="stat-val">4</span><span class="stat-label">thực thể chính: đường · tuyến · điểm dừng · xe</span></div>
+    </div>
+
+    <h2>Mục lục</h2>
+    <ol class="toc">
+      <li><a href="de-bai.html">Phân tích đề bài</a>: bối cảnh, mục tiêu, phạm vi và tiêu chí đầu ra.</li>
+      <li><a href="khai-niem.html">Khái niệm</a>: digital twin, GTFS, GTFS-Realtime, map matching, SUMO/MATSim, Kafka/MQTT.</li>
+      <li><a href="kien-truc.html">Kiến trúc gợi ý</a>: luồng dữ liệu từ nguồn tới dashboard, kèm cách chia ngân sách 15 giây.</li>
+      <li><a href="thach-thuc.html">Điểm khó</a>: các khó khăn chính và liên kết với nghiên cứu Byzantine/FL của nhóm.</li>
+      <li><a href="du-lieu.html">Câu hỏi gửi thầy về dữ liệu</a>.</li>
+      <li><a href="lo-trinh-doc.html">Lộ trình đọc</a>: GTFS → GTFS-Realtime → digital twin → Kafka → SUMO.</li>
+    </ol>
+
+    <nav class="pager" aria-label="Chuyển trang"><span></span><a href="de-bai.html">Phân tích đề bài →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

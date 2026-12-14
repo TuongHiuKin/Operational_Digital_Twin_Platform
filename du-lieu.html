@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Câu hỏi về dữ liệu · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html" class="active" aria-current="page">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Câu hỏi gửi thầy về dữ liệu</h1>
+    <p class="lead">Dữ liệu sẽ do thành phố cung cấp nhưng hiện chưa rõ quy mô. Nhóm cần làm rõ những điểm dưới đây trước khi chốt thiết kế.</p>
+    <ol class="questions">
+        <li class="q">
+          <p class="q-topic">1. Nguồn dữ liệu</p>
+          <p class="q-text">Thành phố có những nguồn nào: GPS/AVL của xe, GTFS hoặc lịch chạy, bản đồ đường, dữ liệu vé hoặc đếm khách, camera, cảm biến giao thông? Nguồn nào do đơn vị nào quản lý?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Để biết phần nào của twin dựng được bằng dữ liệu thật và phần nào phải dùng dữ liệu thay thế.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">2. Tần suất cập nhật</p>
+          <p class="q-text">Thiết bị trên xe gửi vị trí bao nhiêu giây một lần? Dữ liệu được đẩy theo luồng trực tiếp hay gom lại rồi gửi định kỳ?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Đây là yếu tố quyết định có đạt được độ trễ ≤ 15 giây hay không.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">3. Quy mô</p>
+          <p class="q-text">Phạm vi là bao nhiêu tuyến, bao nhiêu xe và bao nhiêu điểm dừng? Toàn thành phố hay một khu vực thí điểm?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Để ước lượng thông lượng (bản tin mỗi giây) và chọn hạ tầng phù hợp.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">4. Khoảng thời gian</p>
+          <p class="q-text">Có dữ liệu lịch sử không, và kéo dài bao lâu (vài tuần, vài tháng)? Sau này có được nhận luồng trực tiếp không?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Lịch sử dùng để huấn luyện mô hình dự báo và để phát lại khi kiểm thử. Luồng trực tiếp dùng để chạy demo thật.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">5. Định dạng</p>
+          <p class="q-text">Dữ liệu đã ở dạng GTFS / GTFS-Realtime chưa, hay là CSV, JSON hoặc định dạng riêng? Có tài liệu mô tả các trường không? ID xe, tuyến và điểm dừng có thống nhất giữa các nguồn không?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Để ước lượng khối lượng công việc chuyển đổi và ghép nối dữ liệu.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">6. Cách truy cập</p>
+          <p class="q-text">Nhóm truy cập qua API, file dump, kết nối cơ sở dữ liệu hay hàng đợi thông điệp? Có giới hạn tần suất gọi không? Có cần VPN hoặc máy chủ đặt tại đơn vị không?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Để thiết kế khâu đầu vào và biết hệ thống phải chạy ở đâu.</p>
+        </li>
+        <li class="q">
+          <p class="q-topic">7. Bảo mật và quyền sử dụng</p>
+          <p class="q-text">Có cần ký cam kết bảo mật (NDA) không? Có được công bố kết quả, hình ảnh hoặc dữ liệu tổng hợp trong bài báo hay trên trang này không? Có cần ẩn danh dữ liệu không?</p>
+          <p class="q-why"><span>Vì sao cần hỏi:</span> Để xác định cái gì được đưa lên repo public và cái gì phải giữ nội bộ.</p>
+        </li>
+    </ol>
+    <div class="callout">
+      <p class="callout-title">Trong lúc chờ câu trả lời</p>
+      <p>Nhóm sẽ dựng khung hệ thống bằng mạng đường từ OSM, bộ GTFS mẫu và trình phát lại dữ liệu GPS giả lập. Khi có dữ liệu thật thì chỉ cần thay khâu đầu vào.</p>
+    </div>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="thach-thuc.html">← Điểm khó</a><a href="lo-trinh-doc.html">Lộ trình đọc →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

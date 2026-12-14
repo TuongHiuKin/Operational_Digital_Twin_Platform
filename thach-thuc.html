@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Điểm khó · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html" class="active" aria-current="page">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Điểm khó và hướng xử lý</h1>
+
+    <h2>1. GPS bị nhiễu, đến trễ hoặc bị mất</h2>
+    <ul>
+      <li><strong>Nhiễu vị trí:</strong> điểm GPS lệch sang đường song song, nhất là ở khu nhà cao tầng hoặc dưới cầu vượt. <em>Hướng xử lý:</em> map matching có ràng buộc theo tuyến, kết hợp làm mượt bằng bộ lọc (ví dụ Kalman).</li>
+      <li><strong>Bản tin đến trễ hoặc sai thứ tự:</strong> do mạng di động chập chờn. <em>Hướng xử lý:</em> xử lý theo <em>thời điểm xảy ra</em> (event time) thay vì thời điểm nhận, dùng watermark và bỏ những bản tin quá cũ.</li>
+      <li><strong>Mất tín hiệu:</strong> xe "biến mất" vài phút. <em>Hướng xử lý:</em> nội suy theo tuyến và vận tốc lịch sử, đồng thời đánh dấu rằng trạng thái lúc này là <em>ước lượng</em> chứ không phải đo được.</li>
+      <li><strong>Lỗi thiết bị:</strong> thiết bị gửi toạ độ (0,0), giờ hệ thống sai hoặc gán nhầm ID xe. <em>Hướng xử lý:</em> kiểm tra hợp lệ ngay ở đầu vào và theo dõi chất lượng của từng nguồn.</li>
+    </ul>
+
+    <h2>2. Dữ liệu thật khó xin</h2>
+    <ul>
+      <li>Dữ liệu do nhiều đơn vị nắm giữ, phải qua thủ tục và thường có ràng buộc bảo mật.</li>
+      <li>Có thể chỉ được cấp dữ liệu lịch sử chứ không có luồng trực tiếp.</li>
+      <li><em>Hướng xử lý:</em> dựng hệ thống trước bằng <strong>dữ liệu thay thế</strong>, gồm mạng đường từ OSM, GTFS mẫu và trình <strong>phát lại</strong> (replay) dữ liệu lịch sử với tốc độ thực. Khi có dữ liệu thật thì chỉ cần thay nguồn đầu vào.</li>
+    </ul>
+
+    <h2>3. Giữ độ trễ ≤ 15 giây</h2>
+    <ul>
+      <li>Chu kỳ gửi của thiết bị có thể đã chiếm phần lớn ngân sách (xem <a href="kien-truc.html">bảng ngân sách độ trễ</a>).</li>
+      <li>Khi số xe tăng lên tới hàng nghìn, khâu xử lý phải theo kịp, nếu không hàng đợi sẽ dồn lại.</li>
+      <li>Khó nhất là giữ được độ trễ ở <strong>phân vị cao</strong> (p95, p99) vào giờ cao điểm. Đạt ở mức trung bình thì dễ hơn nhiều.</li>
+      <li><em>Hướng xử lý:</em> gắn mốc thời gian ở mỗi khâu, kiểm thử tải bằng dữ liệu phát lại ở tốc độ gấp nhiều lần thực tế, và chia luồng theo tuyến (partition).</li>
+    </ul>
+
+    <section class="callout link" id="byzantine">
+      <p class="callout-title">Liên kết với nghiên cứu Byzantine / Federated Learning của nhóm</p>
+      <p>Hướng nghiên cứu trước đây của nhóm về học liên kết (FL) có khả năng chống chịu lỗi Byzantine có thể dùng lại trong đề này ở ba chỗ:</p>
+      <ol>
+        <li><strong>Lọc nguồn dữ liệu lỗi bằng robust aggregation:</strong> khi nhiều nguồn cùng báo về một đoạn đường (nhiều xe, nhiều thiết bị), có thể dùng các phép tổng hợp bền vững như median, trimmed mean hay Krum thay cho trung bình. Cách này hạn chế ảnh hưởng của thiết bị hỏng hoặc dữ liệu sai.</li>
+        <li><strong>Dự báo liên kết giữa các đơn vị vận hành:</strong> mỗi doanh nghiệp buýt giữ dữ liệu riêng. Mô hình dự báo ETA hoặc lượng khách có thể được huấn luyện theo kiểu FL, chỉ chia sẻ cập nhật mô hình mà không chia sẻ dữ liệu thô.</li>
+        <li><strong>Kiểm thử twin khi dữ liệu bị đầu độc:</strong> cố ý chèn dữ liệu sai vào luồng (xe "ma", vị trí giả, độ trễ giả) để đo xem trạng thái twin và kết quả dự báo bị lệch bao nhiêu và cơ chế lọc phát hiện được tới đâu.</li>
+      </ol>
+      <p class="small">Đây là hướng mở rộng tuỳ chọn. Nó chỉ nên làm sau khi phần lõi của đề bài đã chạy được.</p>
+    </section>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="kien-truc.html">← Kiến trúc gợi ý</a><a href="du-lieu.html">Câu hỏi về dữ liệu →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

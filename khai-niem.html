@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khái niệm · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html" class="active" aria-current="page">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Các khái niệm cần nắm</h1>
+    <p class="lead">Trang này giải thích ngắn gọn các thuật ngữ sẽ gặp khi làm đề bài, sắp theo thứ tự từ nền tảng tới ứng dụng.</p>
+
+    <dl class="glossary">
+      <dt id="digital-twin">Digital twin vận hành (operational digital twin)</dt>
+      <dd>Là một bản sao số của hệ thống thật, liên tục được dữ liệu thật cập nhật để trạng thái của nó luôn bám theo hiện trạng. Khác với một mô hình mô phỏng tĩnh, twin vận hành có ba phần: <em>mô hình</em> (cấu trúc mạng lưới), <em>trạng thái</em> (xe đang ở đâu, trễ bao nhiêu) và <em>đồng bộ</em> (dòng dữ liệu đưa trạng thái thật vào mô hình). Chữ "vận hành" nhấn mạnh rằng twin phục vụ ra quyết định hằng ngày, chứ không chỉ để quy hoạch dài hạn.</dd>
+
+      <dt id="vthkcc">VTHKCC TP.HCM</dt>
+      <dd>Là viết tắt của vận tải hành khách công cộng. Ở TP.HCM, mảng này hiện chủ yếu là xe buýt, ngoài ra có metro và buýt đường sông. Hệ thống gồm nhiều doanh nghiệp vận hành khác nhau, và việc điều phối chung do cơ quan quản lý giao thông công cộng của thành phố đảm nhiệm. Vì có nhiều đơn vị vận hành nên dữ liệu cũng bị phân tán.</dd>
+
+      <dt id="osm">OpenStreetMap (OSM) và OSMnx</dt>
+      <dd><strong>OSM</strong> là bản đồ mở do cộng đồng xây dựng, có đường, nút giao, hướng một chiều và loại đường. <strong>OSMnx</strong> là thư viện Python dùng để tải dữ liệu OSM và chuyển thành đồ thị mạng đường (theo kiểu NetworkX). Nhóm có thể dùng nó để dựng nhanh lớp "mạng đường" của twin khi chưa có bản đồ chính thức của thành phố.</dd>
+
+      <dt id="gtfs">GTFS (General Transit Feed Specification)</dt>
+      <dd>Là định dạng chuẩn mở cho <em>dữ liệu tĩnh</em> của giao thông công cộng, gồm một bộ file CSV như <code>stops.txt</code>, <code>routes.txt</code>, <code>trips.txt</code>, <code>stop_times.txt</code> và <code>shapes.txt</code>. Các file này mô tả điểm dừng, tuyến, chuyến, lịch và hình dạng lộ trình. Nếu dữ liệu thành phố chưa ở dạng GTFS thì việc đầu tiên là chuyển đổi sang GTFS. Làm vậy sẽ dùng lại được rất nhiều công cụ có sẵn.</dd>
+
+      <dt id="gtfs-rt">GTFS-Realtime</dt>
+      <dd>Là phần mở rộng thời gian thực của GTFS, mã hoá bằng Protocol Buffers. Chuẩn này có ba loại bản tin: <em>VehiclePosition</em> (vị trí xe), <em>TripUpdate</em> (dự báo giờ đến và độ trễ) và <em>Alert</em> (cảnh báo dịch vụ). Bản tin GTFS-RT tham chiếu tới ID trong GTFS tĩnh, nên hai phần này phải khớp nhau.</dd>
+
+      <dt id="map-matching">Map matching</dt>
+      <dd>Là bài toán gắn chuỗi điểm GPS bị nhiễu vào đúng các cạnh trên mạng đường. Điểm GPS thường lệch vài chục mét, nhất là giữa nhà cao tầng, nên có thể rơi vào đường bên cạnh. Các phương pháp phổ biến dùng mô hình Markov ẩn (HMM) để kết hợp khoảng cách tới đường với tính hợp lý của đường đi. Với xe buýt, bài toán dễ hơn vì đã biết trước xe chạy trên tuyến nào.</dd>
+
+      <dt id="ba-chuc-nang">Ba chức năng của twin</dt>
+      <dd>
+        <ul>
+          <li><strong>Giám sát:</strong> hiển thị trạng thái hiện tại, gồm vị trí xe, độ lệch so với lịch, khoảng cách giữa các xe (headway) và hiện tượng dồn chuyến (bus bunching).</li>
+          <li><strong>Dự báo:</strong> ước tính <em>ETA</em> (giờ xe đến từng điểm dừng) và <em>lượng khách</em>, với khung thời gian vài phút tới vài giờ.</li>
+          <li><strong>Mô phỏng what-if:</strong> chạy kịch bản "nếu thì sao" trên trình mô phỏng giao thông như <strong>SUMO</strong> (mô phỏng vi mô, mã nguồn mở) hoặc <strong>MATSim</strong> (mô phỏng theo tác tử, quy mô lớn). Kịch bản được khởi tạo từ trạng thái hiện tại của twin.</li>
+        </ul>
+      </dd>
+
+      <dt id="do-tre">Độ trễ đầu cuối (end-to-end latency)</dt>
+      <dd>Là tổng thời gian từ lúc sự kiện xảy ra ngoài đời tới lúc twin phản ánh sự kiện đó. Thời gian này gồm các bước: thiết bị ghi và gửi, truyền mạng, chờ trong hàng đợi, xử lý, ghi vào kho trạng thái và hiển thị. Để đạt ≤ 15 giây, hệ thống thường dùng một <strong>hàng đợi thông điệp</strong> như <strong>Kafka</strong> (bền, thông lượng cao) hoặc <strong>MQTT</strong> (nhẹ, hợp với thiết bị trên xe), kết hợp với <strong>xử lý luồng</strong> (stream processing, ví dụ Kafka Streams, Flink, Spark Structured Streaming). Xử lý luồng tính toán từng bản tin ngay khi đến, thay vì gom theo lô.</dd>
+    </dl>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="de-bai.html">← Phân tích đề bài</a><a href="kien-truc.html">Kiến trúc gợi ý →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

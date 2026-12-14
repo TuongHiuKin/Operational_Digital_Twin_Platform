@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lộ trình đọc · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html" class="active" aria-current="page">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Lộ trình đọc gợi ý</h1>
+    <p class="lead">Thứ tự đọc đi từ dữ liệu, sang khái niệm, rồi tới hạ tầng và mô phỏng. Mỗi bước đều cần cho bước sau.</p>
+
+    <ol class="roadmap">
+      <li>
+        <h3>GTFS</h3>
+        <p>Đọc cấu trúc các file <code>stops</code>, <code>routes</code>, <code>trips</code>, <code>stop_times</code>, <code>shapes</code>, <code>calendar</code> và quan hệ giữa chúng. Nên mở một bộ GTFS thật của thành phố khác để xem dữ liệu trông như thế nào.</p>
+        <p class="links"><a href="https://gtfs.org/documentation/schedule/reference/" target="_blank" rel="noopener">GTFS Schedule Reference</a></p>
+      </li>
+      <li>
+        <h3>GTFS-Realtime</h3>
+        <p>Đọc ba loại bản tin VehiclePosition, TripUpdate và Alert, cách chúng tham chiếu tới GTFS tĩnh, và định dạng Protocol Buffers.</p>
+        <p class="links"><a href="https://gtfs.org/documentation/realtime/reference/" target="_blank" rel="noopener">GTFS Realtime Reference</a></p>
+      </li>
+      <li>
+        <h3>Digital twin trong giao thông công cộng</h3>
+        <p>Tìm các bài tổng quan (survey) và nghiên cứu điển hình về digital twin cho giao thông và xe buýt. Khi đọc, chú ý xem họ định nghĩa "twin" ra sao, dữ liệu lấy từ đâu, độ trễ bao nhiêu và đánh giá thế nào.</p>
+        <p class="links">Từ khoá: <code>digital twin public transport</code>, <code>digital twin bus network real-time</code>, <code>transportation digital twin survey</code></p>
+      </li>
+      <li>
+        <h3>Kafka (và xử lý luồng)</h3>
+        <p>Đọc các khái niệm topic, partition, consumer group, offset và retention, rồi tới event time và watermark trong xử lý luồng. Nên thử chạy một producer gửi vị trí giả và một consumer đọc ra.</p>
+        <p class="links"><a href="https://kafka.apache.org/documentation/" target="_blank" rel="noopener">Apache Kafka Documentation</a> · <a href="https://mqtt.org/" target="_blank" rel="noopener">MQTT</a></p>
+      </li>
+      <li>
+        <h3>SUMO</h3>
+        <p>Đọc cách nhập mạng đường từ OSM (<code>netconvert</code>), cách định nghĩa tuyến buýt và điểm dừng, và cách điều khiển mô phỏng từ Python qua TraCI để khởi tạo kịch bản từ trạng thái của twin. Nếu cần quy mô toàn thành phố thì đọc thêm MATSim.</p>
+        <p class="links"><a href="https://sumo.dlr.de/docs/" target="_blank" rel="noopener">SUMO Documentation</a> · <a href="https://www.matsim.org/" target="_blank" rel="noopener">MATSim</a> · <a href="https://osmnx.readthedocs.io/" target="_blank" rel="noopener">OSMnx</a></p>
+      </li>
+    </ol>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="du-lieu.html">← Câu hỏi về dữ liệu</a><span></span></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

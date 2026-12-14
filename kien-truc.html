@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiến trúc gợi ý · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html" class="active" aria-current="page">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Kiến trúc gợi ý</h1>
+    <p class="lead">Đây là phác thảo ban đầu để thống nhất cách hiểu, chưa phải thiết kế chốt. Dữ liệu đi theo một chiều, từ nguồn tới dashboard.</p>
+
+    <div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph SRC[Nguồn dữ liệu]
+    direction LR
+    A1[GPS / AVL trên xe]
+    A2[GTFS tĩnh: tuyến, điểm dừng, lịch]
+    A3[Bản đồ đường: OSM / bản đồ TP]
+    A4[Vé, đếm khách, sự cố]
+  end
+  Q[[Hàng đợi luồng<br/>Kafka / MQTT]]
+  subgraph PROC[Xử lý luồng]
+    direction LR
+    P1[Làm sạch và lọc nhiễu]
+    P2[Map matching]
+    P3[Ước lượng trạng thái<br/>vị trí, trễ, headway]
+  end
+  S[(Kho trạng thái twin<br/>mô hình + trạng thái hiện tại)]
+  subgraph SVC[Dịch vụ]
+    direction LR
+    D1[Giám sát]
+    D2[Dự báo ETA / lượng khách]
+    D3[Mô phỏng what-if<br/>SUMO / MATSim]
+  end
+  UI[Dashboard / bản đồ]
+  A1 --> Q
+  A4 --> Q
+  A2 --> S
+  A3 --> S
+  Q --> P1 --> P2 --> P3 --> S
+  S --> D1 --> UI
+  S --> D2 --> UI
+  S --> D3 --> UI
+</pre>
+    </div>
+
+    <h2>Vai trò từng khối</h2>
+    <table>
+      <thead><tr><th>Khối</th><th>Nhiệm vụ</th><th>Công nghệ có thể dùng</th></tr></thead>
+      <tbody>
+        <tr><td>Nguồn dữ liệu</td><td>Dữ liệu tĩnh (mạng đường, GTFS) được nạp một lần rồi cập nhật định kỳ. Dữ liệu động (GPS, sự kiện) được đẩy vào liên tục.</td><td>OSM/OSMnx, GTFS, GTFS-Realtime, API của thành phố</td></tr>
+        <tr><td>Hàng đợi luồng</td><td>Nhận bản tin và tách bên gửi khỏi bên xử lý, để hệ thống chịu được lúc dữ liệu tăng đột biến và phát lại được dữ liệu cũ khi cần kiểm thử.</td><td>Kafka, MQTT (Mosquitto, EMQX), Redpanda</td></tr>
+        <tr><td>Xử lý luồng</td><td>Lọc bản tin lỗi, gắn điểm GPS vào tuyến và đoạn đường, rồi tính trạng thái: tiến độ trên tuyến, độ trễ so với lịch, headway.</td><td>Kafka Streams, Flink, Faust/Bytewax (Python)</td></tr>
+        <tr><td>Kho trạng thái twin</td><td>Lưu <em>mô hình</em> (đồ thị, tuyến, điểm dừng) và <em>trạng thái hiện tại</em> của từng xe. Lịch sử được lưu riêng để huấn luyện mô hình dự báo.</td><td>PostgreSQL + PostGIS, Redis, TimescaleDB</td></tr>
+        <tr><td>Dịch vụ</td><td>Giám sát đọc trạng thái hiện tại. Dự báo dùng thêm lịch sử. Mô phỏng chụp trạng thái hiện tại rồi chạy kịch bản.</td><td>FastAPI, mô hình học máy, SUMO (TraCI), MATSim</td></tr>
+        <tr><td>Dashboard</td><td>Hiển thị bản đồ xe, cảnh báo và kết quả dự báo hoặc mô phỏng.</td><td>Leaflet / deck.gl, Grafana</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Chia ngân sách độ trễ 15 giây</h2>
+    <p class="note">Các con số dưới đây là <strong>ước lượng ban đầu</strong> để biết khâu nào cần chú ý nhất, chưa phải số đo thực tế.</p>
+    <table class="budget">
+      <thead><tr><th>Khâu</th><th>Ước lượng</th><th>Ghi chú</th></tr></thead>
+      <tbody>
+        <tr><td>Thiết bị ghi và gửi vị trí</td><td>≤ 5–10 s</td><td>Phụ thuộc chu kỳ gửi của thiết bị GPS. Đây là khâu có rủi ro lớn nhất và cần hỏi thành phố.</td></tr>
+        <tr><td>Truyền mạng tới hàng đợi</td><td>≤ 1–2 s</td><td>Có thể tăng lên khi xe đi vào vùng sóng yếu.</td></tr>
+        <tr><td>Chờ trong hàng đợi</td><td>&lt; 1 s</td><td>Đạt được nếu khâu xử lý theo kịp tốc độ dữ liệu đến.</td></tr>
+        <tr><td>Map matching và ước lượng trạng thái</td><td>≤ 1 s</td><td>Map matching chạy tăng dần theo từng điểm, không tính lại cả hành trình.</td></tr>
+        <tr><td>Ghi kho và đẩy lên dashboard</td><td>≤ 1–2 s</td><td>Dashboard nhận dữ liệu qua WebSocket hoặc SSE thay vì tự hỏi định kỳ (polling).</td></tr>
+        <tr class="total"><td>Tổng</td><td>≈ 8–15 s</td><td>Nếu thiết bị gửi 30 s một lần thì <strong>không thể</strong> đạt 15 s, dù phần mềm nhanh tới đâu.</td></tr>
+      </tbody>
+    </table>
+    <p>Từ bảng này rút ra hai việc. Thứ nhất, cần hỏi sớm <a href="du-lieu.html">tần suất gửi dữ liệu</a> của thiết bị trên xe. Thứ hai, độ trễ phải được đo cho từng khâu, bằng cách gắn mốc thời gian vào bản tin ở mỗi bước.</p>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="khai-niem.html">← Khái niệm</a><a href="thach-thuc.html">Điểm khó →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>

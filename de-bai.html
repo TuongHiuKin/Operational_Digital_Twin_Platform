@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phân tích đề bài · Operational Digital Twin Platform</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Đề bài 2 · <strong>Operational Digital Twin Platform</strong></a>
+      <nav class="site-nav" aria-label="Các trang">
+      <a href="index.html">Tổng quan</a>
+      <a href="de-bai.html" class="active" aria-current="page">Phân tích đề bài</a>
+      <a href="khai-niem.html">Khái niệm</a>
+      <a href="kien-truc.html">Kiến trúc gợi ý</a>
+      <a href="thach-thuc.html">Điểm khó</a>
+      <a href="du-lieu.html">Câu hỏi về dữ liệu</a>
+      <a href="lo-trinh-doc.html">Lộ trình đọc</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+
+    <h1>Phân tích đề bài</h1>
+
+    <h2>1. Bối cảnh</h2>
+    <p>Hệ thống vận tải hành khách công cộng (VTHKCC) bằng xe buýt ở TP.HCM có nhiều nguồn dữ liệu, nhưng chúng đang nằm riêng lẻ:</p>
+    <ul>
+      <li><strong>Mạng đường:</strong> bản đồ nền, hướng lưu thông, nút giao.</li>
+      <li><strong>Tuyến buýt và điểm dừng:</strong> lộ trình, danh sách điểm dừng, lịch chạy.</li>
+      <li><strong>Phương tiện:</strong> vị trí GPS của xe, trạng thái chuyến, có thể có thêm số khách lên xuống.</li>
+    </ul>
+    <p>Các nguồn này do nhiều đơn vị quản lý, dùng định dạng khác nhau và cập nhật với tần suất khác nhau. Vì vậy hiện chưa có một bức tranh chung, cập nhật liên tục về toàn mạng lưới.</p>
+
+    <h2>2. Mục tiêu</h2>
+    <p>Xây một <strong>bản sao số vận hành</strong> (operational digital twin), tức là một mô hình số của mạng lưới được dữ liệu thực cập nhật liên tục. Mô hình này phải phục vụ được ba nhu cầu:</p>
+    <div class="cards three">
+      <div class="card"><h3>Giám sát</h3><p>Biết hiện tại mỗi xe đang ở đâu, chạy sớm hay trễ so với lịch, và đoạn đường nào đang ùn.</p></div>
+      <div class="card"><h3>Dự báo</h3><p>Ước tính thời gian xe đến điểm dừng (ETA), lượng khách và tình trạng giao thông trong ngắn hạn.</p></div>
+      <div class="card"><h3>Mô phỏng</h3><p>Thử các phương án điều hành trước khi áp dụng thật, ví dụ tăng chuyến, đổi lộ trình hay xử lý sự cố, rồi so sánh kết quả.</p></div>
+    </div>
+
+    <h2>3. Phạm vi</h2>
+    <table>
+      <thead><tr><th>Hạng mục</th><th>Nội dung</th><th>Đầu ra cụ thể</th></tr></thead>
+      <tbody>
+        <tr><td><strong>(1) Mô hình số</strong></td>
+            <td>Mạng đường, tuyến, điểm dừng, đoàn xe</td>
+            <td>Đồ thị mạng đường (nút, cạnh), tuyến gắn lên đồ thị, điểm dừng gắn vào cạnh, danh mục xe kèm thuộc tính</td></tr>
+        <tr><td><strong>(2) Tích hợp thời gian thực</strong></td>
+            <td>Dữ liệu vận hành được đưa vào liên tục</td>
+            <td>Pipeline luồng cập nhật trạng thái twin với độ trễ đầu cuối ≤ 15 giây</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Tiêu chí đầu ra (cách nhóm đọc đề)</h2>
+    <p class="note">Đề bài chưa nêu tiêu chí nghiệm thu chi tiết. Danh sách dưới đây là cách nhóm diễn giải để có thể kiểm tra được, và sẽ điều chỉnh khi có ý kiến của thầy.</p>
+    <ul class="checks">
+      <li>Mô hình chứa đủ mạng đường, tuyến và điểm dừng của phạm vi được giao. Mỗi tuyến phải khớp được với một chuỗi cạnh liên tục trên đồ thị đường.</li>
+      <li>Mỗi bản tin vị trí xe được ánh xạ lên đúng tuyến và đúng đoạn đường bằng map matching.</li>
+      <li><strong>Độ trễ đầu cuối</strong>, tính từ lúc thiết bị trên xe ghi nhận vị trí tới lúc trạng thái twin và dashboard thay đổi, đạt ≤ 15 giây ở phân vị cao (ví dụ p95), không chỉ ở mức trung bình.</li>
+      <li>Có ít nhất một chức năng cho mỗi nhóm giám sát, dự báo và mô phỏng chạy được trên dữ liệu thật hoặc dữ liệu phát lại.</li>
+      <li>Hệ thống vẫn chạy khi dữ liệu bị thiếu, trễ hoặc nhiễu, và đánh dấu được độ tin cậy của trạng thái.</li>
+    </ul>
+
+    <h2>5. Những điểm còn mở</h2>
+    <ul>
+      <li>Quy mô: toàn thành phố hay chỉ một số tuyến hoặc khu vực thí điểm.</li>
+      <li>Dữ liệu sẵn có: chỉ GPS, hay có thêm dữ liệu vé hoặc đếm khách, camera, cảm biến giao thông.</li>
+      <li>Môi trường triển khai: máy của nhóm, server của trường hay hạ tầng của thành phố.</li>
+    </ul>
+    <p>Các câu hỏi cụ thể được liệt kê ở trang <a href="du-lieu.html">Câu hỏi về dữ liệu</a>.</p>
+
+    <nav class="pager" aria-label="Chuyển trang"><a href="index.html">← Tổng quan</a><a href="khai-niem.html">Khái niệm →</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">Bản phân tích đề bài · cập nhật 14/12/2026 · Nhóm nghiên cứu (đang chờ thầy chốt đề)</div>
+  </footer>
+</body>
+</html>
